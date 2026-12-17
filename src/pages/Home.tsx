@@ -249,20 +249,6 @@ export default function Home() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, [uid]);
 
-  // Apply Favicon
-  useEffect(() => {
-    if (siteContent.favicon) {
-      let link = document.querySelector("link[rel*='icon']") as HTMLLinkElement | null;
-      if (!link) {
-        link = document.createElement('link');
-        document.getElementsByTagName('head')[0].appendChild(link);
-      }
-      link.type = 'image/x-icon';
-      link.rel = 'shortcut icon';
-      link.href = siteContent.favicon;
-    }
-  }, [siteContent.favicon]);
-
   // Handle Hash Scrolling
   useEffect(() => {
     if (!loading) {
@@ -288,27 +274,19 @@ export default function Home() {
     }
   }, [loading]);
 
-  // Update document title
   useEffect(() => {
-    if (showLanding) {
-      document.title = "Built.at";
-    } else if (siteContent.siteName) {
-      document.title = siteContent.siteName;
-    }
-  }, [showLanding, siteContent.siteName]);
+    document.title = showLanding ? "Built.at" : "Nathan Puls";
+  }, [showLanding]);
 
-  // Update favicon
+  // A custom browser favicon must not replace the iOS Home Screen icon.
   useEffect(() => {
-    if (!showLanding && siteContent.favicon) {
-      // Remove existing favicon links to force refresh
-      const existingLinks = document.querySelectorAll("link[rel*='icon']");
-      existingLinks.forEach(link => link.remove());
+    if (showLanding || !siteContent.favicon) return;
 
-      // Create new link
-      const newLink = document.createElement('link');
-      newLink.rel = 'icon';
-      newLink.href = siteContent.favicon;
-      document.head.appendChild(newLink);
+    const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+    if (icon) {
+      icon.href = siteContent.favicon;
+      icon.removeAttribute('type');
+      icon.removeAttribute('sizes');
     }
   }, [showLanding, siteContent.favicon]);
 

@@ -288,7 +288,7 @@ export default function VoiceClipsPlayer({ tracks, themeColor = '#6366f1', share
                 onPlay={prominentPlayback ? () => {
                     if (!('mediaSession' in navigator) || typeof MediaMetadata === 'undefined') return;
                     navigator.mediaSession.metadata = new MediaMetadata({
-                        title: 'Nathan Puls Voice Over',
+                        title: 'Nathan Puls',
                         artwork: [{
                             src: new URL('/images/sayingthings-now-playing.png', window.location.origin).href,
                             sizes: '768x768',
