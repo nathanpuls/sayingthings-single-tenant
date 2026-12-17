@@ -283,7 +283,20 @@ export default function VoiceClipsPlayer({ tracks, themeColor = '#6366f1', share
                     border-color: rgb(226 232 240) !important;
                 }
             `}</style>
-            <audio ref={audioRef} />
+            <audio
+                ref={audioRef}
+                onPlay={prominentPlayback ? () => {
+                    if (!('mediaSession' in navigator) || typeof MediaMetadata === 'undefined') return;
+                    navigator.mediaSession.metadata = new MediaMetadata({
+                        title: 'Nathan Puls Voice Over',
+                        artwork: [{
+                            src: new URL('/images/sayingthings-now-playing.png', window.location.origin).href,
+                            sizes: '768x768',
+                            type: 'image/png'
+                        }]
+                    });
+                } : undefined}
+            />
 
             <div className="p-4 space-y-3">
                 <div className="flex items-center gap-3">
