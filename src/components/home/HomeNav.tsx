@@ -33,7 +33,8 @@ export default function HomeNav({ isScrolled, siteName, navLinks, mobileMenuOpen
             <div className="w-full px-4 md:px-6 flex justify-between items-center relative">
                 <div className="flex items-center gap-6">
                     <a href={window.location.pathname} className="flex items-center gap-2 group z-10 relative">
-                        <span className="text-2xl font-semibold text-slate-900 group-hover:text-[var(--theme-primary)] transition-colors">
+                        <img src="/favicon-bubble.png" alt="" width="18" height="18" className="size-[18px] shrink-0" />
+                        <span className="text-2xl font-semibold text-slate-900">
                             {siteName}
                         </span>
                     </a>
