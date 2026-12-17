@@ -255,6 +255,21 @@ export default function VoiceClipsPlayer({ tracks, themeColor = '#6366f1', share
         activeTrack.clips[0].name.trim().toLowerCase() !== activeTrack.name.trim().toLowerCase());
     const playLabel = `${isPlaying ? "Pause" : "Play"}${activeTrack ? ` ${activeTrack.name.toLowerCase()} demo` : " demo"}`;
 
+    const getHostedDownload = (track: Track) => {
+        try {
+            const url = new URL(track.url);
+            if (url.origin !== 'https://sayingthings.s3.amazonaws.com' || !url.pathname.startsWith('/vo-audio/')) return null;
+            return '/demo-download?' + new URLSearchParams({
+                key: decodeURIComponent(url.pathname.slice('/vo-audio/'.length)),
+                name: track.name
+            }).toString();
+        } catch {
+            return null;
+        }
+    };
+    const hostedDownload = activeTrack ? getHostedDownload(activeTrack) : null;
+    const downloadControlClass = "grid min-h-11 w-11 shrink-0 place-items-center rounded-r-xl border-l border-slate-200 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:z-10 disabled:opacity-50";
+
     const downloadDemo = async (track: Track) => {
         if (downloading) return;
         setDownloading(true);
@@ -352,13 +367,18 @@ export default function VoiceClipsPlayer({ tracks, themeColor = '#6366f1', share
                                 <ChevronDown size={20} aria-hidden="true" className={`shrink-0 text-slate-400 transition-transform ${dropdownOpen ? 'rotate-180' : ''}`} />
                             </button>
                             {prominentPlayback && activeTrack?.url && (
-                                <button
+                                hostedDownload ? (
+                                    <a className={downloadControlClass} href={hostedDownload} download
+                                        aria-label={`Download ${activeTrack.name} demo`} title={`Download ${activeTrack.name} demo`}>
+                                        <Download size={17} aria-hidden="true" />
+                                    </a>
+                                ) : <button
                                     type="button"
                                     aria-label={`Download ${activeTrack.name} demo`}
                                     title={`Download ${activeTrack.name} demo`}
                                     disabled={downloading}
                                     onClick={() => void downloadDemo(activeTrack)}
-                                    className="grid min-h-11 w-11 shrink-0 place-items-center rounded-r-xl border-l border-slate-200 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:z-10 disabled:opacity-50"
+                                    className={downloadControlClass}
                                 >
                                     <Download size={17} aria-hidden="true" />
                                 </button>
