@@ -404,12 +404,9 @@ export default function Home() {
                         height="64"
                         className="mb-5 h-16 w-16 rounded-full object-cover object-center"
                       />
-                      <h1 className="text-4xl font-extrabold leading-[1.05] tracking-tight text-slate-950 sm:text-5xl lg:text-6xl">
-                        {siteContent.showHeroTitle && siteContent.heroTitle.trim() ? siteContent.heroTitle : "Nathan Puls"}
-                      </h1>
-                      <p className="mt-3 max-w-sm text-lg font-semibold leading-relaxed text-slate-700 sm:text-xl">
+                      <h1 className="max-w-md text-3xl font-extrabold leading-[1.12] tracking-tight text-slate-950 sm:text-4xl lg:text-5xl">
                         {siteContent.showHeroSubtitle && siteContent.heroSubtitle.trim() ? siteContent.heroSubtitle : "Commercial voiceover with an improv streak."}
-                      </p>
+                      </h1>
                       {siteContent.contactEmail && (
                         <a
                           href={`mailto:${siteContent.contactEmail}`}

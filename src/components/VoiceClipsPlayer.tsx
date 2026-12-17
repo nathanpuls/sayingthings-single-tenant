@@ -248,7 +248,27 @@ export default function VoiceClipsPlayer({ tracks, themeColor = '#6366f1', share
         );
     }
 
+    const showClips = activeTrack && activeTrack.clips.length > 0 && (!prominentPlayback ||
+        activeTrack.clips.length > 1 ||
+        activeTrack.clips[0].name.trim().toLowerCase() !== activeTrack.name.trim().toLowerCase());
     const playLabel = `${isPlaying ? "Pause" : "Play"}${activeTrack ? ` ${activeTrack.name.toLowerCase()} demo` : " demo"}`;
+
+    const playButton = (
+        <button
+            type="button"
+            aria-label={playLabel}
+            onClick={() => playClip(currentClipIndex ?? 0)}
+            className={`flex shrink-0 items-center justify-center rounded-full text-white transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-slate-900 ${prominentPlayback
+                ? "h-11 w-11 bg-slate-950 hover:bg-slate-700"
+                : "w-10 h-10 bg-[var(--theme-color)] hover:opacity-90 shadow-md"}`}
+        >
+            {isPlaying ? (
+                <Pause size={18} fill="currentColor" aria-hidden="true" />
+            ) : (
+                <Play size={18} fill="currentColor" aria-hidden="true" className="ml-0.5" />
+            )}
+        </button>
+    );
 
     return (
         <div
@@ -266,41 +286,44 @@ export default function VoiceClipsPlayer({ tracks, themeColor = '#6366f1', share
             <audio ref={audioRef} />
 
             <div className="p-4 space-y-3">
-                {/* Track Selector Dropdown */}
-                <div className="relative" ref={dropdownRef}>
-                    <button
-                        aria-expanded={dropdownOpen}
-                        onClick={() => setDropdownOpen(!dropdownOpen)}
-                        className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between hover:bg-slate-100 transition-colors"
-                    >
-                        <span className="font-semibold text-slate-900">
-                            {activeTrack?.name || 'Select a track'}
-                        </span>
-                        <ChevronDown size={20} className={`text-slate-400 transition-transform ${dropdownOpen ? 'rotate-180' : ''}`} />
-                    </button>
+                <div className="flex items-center gap-3">
+                    {prominentPlayback && activeTrack && playButton}
+                    {/* Track Selector Dropdown */}
+                    <div className="relative min-w-0 flex-1" ref={dropdownRef}>
+                        <button
+                            aria-expanded={dropdownOpen}
+                            onClick={() => setDropdownOpen(!dropdownOpen)}
+                            className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between hover:bg-slate-100 transition-colors"
+                        >
+                            <span className="font-semibold text-slate-900">
+                                {activeTrack?.name || 'Select a track'}
+                            </span>
+                            <ChevronDown size={20} className={`text-slate-400 transition-transform ${dropdownOpen ? 'rotate-180' : ''}`} />
+                        </button>
 
-                    {dropdownOpen && (
-                        <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-slate-200 rounded-xl shadow-lg z-50 max-h-64 overflow-y-auto">
-                            {tracks.map((track) => (
-                                <button
-                                    key={track.id}
-                                    onClick={() => {
-                                        setSelectedTrack(track);
-                                        setDropdownOpen(false);
-                                    }}
-                                    className={`w-full px-4 py-3 text-left hover:bg-slate-50 transition-colors ${activeTrack?.id === track.id ? 'bg-[var(--theme-color)]/10 text-[var(--theme-color)] font-semibold' : 'text-slate-700'
-                                        }`}
-                                >
-                                    {track.name}
-                                </button>
-                            ))}
-                        </div>
-                    )}
+                        {dropdownOpen && (
+                            <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-slate-200 rounded-xl shadow-lg z-50 max-h-64 overflow-y-auto">
+                                {tracks.map((track) => (
+                                    <button
+                                        key={track.id}
+                                        onClick={() => {
+                                            setSelectedTrack(track);
+                                            setDropdownOpen(false);
+                                        }}
+                                        className={`w-full px-4 py-3 text-left hover:bg-slate-50 transition-colors ${activeTrack?.id === track.id ? 'bg-[var(--theme-color)]/10 text-[var(--theme-color)] font-semibold' : 'text-slate-700'
+                                            }`}
+                                    >
+                                        {track.name}
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                    </div>
                 </div>
 
                 {/* Playback Controls */}
-                {activeTrack && activeTrack.clips.length > 0 && (
-                    <div className={`flex flex-wrap items-center justify-start ${prominentPlayback ? "gap-2" : "gap-3"}`}>
+                {!prominentPlayback && activeTrack && activeTrack.clips.length > 0 && (
+                    <div className="flex flex-wrap items-center justify-start gap-3">
                         <button
                             aria-label="Previous clip"
                             onClick={() => {
@@ -316,26 +339,7 @@ export default function VoiceClipsPlayer({ tracks, themeColor = '#6366f1', share
                             </svg>
                         </button>
 
-                        <button
-                            aria-label={playLabel}
-                            onClick={() => {
-                                if (currentClipIndex !== null) {
-                                    playClip(currentClipIndex);
-                                } else if (activeTrack.clips.length > 0) {
-                                    playClip(0);
-                                }
-                            }}
-                            className={`flex items-center justify-center rounded-full text-white transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-slate-900 ${prominentPlayback
-                                ? "order-first min-h-11 gap-2 bg-slate-950 px-4 text-sm font-bold hover:bg-slate-700"
-                                : "w-10 h-10 bg-[var(--theme-color)] hover:opacity-90 shadow-md"}`}
-                        >
-                            {isPlaying ? (
-                                <Pause size={18} fill="currentColor" />
-                            ) : (
-                                <Play size={18} fill="currentColor" className="ml-0.5" />
-                            )}
-                            {prominentPlayback && <span>{playLabel}</span>}
-                        </button>
+                        {playButton}
 
                         <button
                             aria-label="Next clip"
@@ -356,7 +360,7 @@ export default function VoiceClipsPlayer({ tracks, themeColor = '#6366f1', share
 
 
                 {/* Clips List */}
-                {activeTrack && activeTrack.clips.length > 0 && (
+                {showClips && (
                     <ClipsList
                         selectedTrack={activeTrack}
                         currentClipIndex={currentClipIndex}
