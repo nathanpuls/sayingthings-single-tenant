@@ -19,13 +19,14 @@ interface Track {
 interface VoiceClipsPlayerProps {
     tracks: Track[];
     themeColor?: string;
+    prominentPlayback?: boolean;
     shareConfig?: { // Optional config for share links
         publicUrl: string;
         embedUrl: string;
     };
 }
 
-export default function VoiceClipsPlayer({ tracks, themeColor = '#6366f1', shareConfig }: VoiceClipsPlayerProps) {
+export default function VoiceClipsPlayer({ tracks, themeColor = '#6366f1', shareConfig, prominentPlayback = false }: VoiceClipsPlayerProps) {
     const [selectedTrack, setSelectedTrack] = useState<Track | null>(tracks.length > 0 ? tracks[0] : null);
     const [currentClipIndex, setCurrentClipIndex] = useState<number | null>(null);
     const [isPlaying, setIsPlaying] = useState(false);
@@ -118,7 +119,8 @@ export default function VoiceClipsPlayer({ tracks, themeColor = '#6366f1', share
     // Spacebar to play/pause
     useEffect(() => {
         const handleKeyPress = (e: KeyboardEvent) => {
-            // Only handle spacebar
+            // Leave keyboard activation of other controls to the browser.
+            if (e.defaultPrevented || (e.target instanceof HTMLElement && e.target.closest('button, a, input, textarea, select, [contenteditable], [role=button]'))) return;
             if (e.code === 'Space' || e.key === ' ') {
                 e.preventDefault(); // Prevent page scroll
 
@@ -246,9 +248,11 @@ export default function VoiceClipsPlayer({ tracks, themeColor = '#6366f1', share
         );
     }
 
+    const playLabel = `${isPlaying ? "Pause" : "Play"}${activeTrack ? ` ${activeTrack.name.toLowerCase()} demo` : " demo"}`;
+
     return (
         <div
-            className="relative w-full max-w-[380px] mx-auto bg-white rounded-2xl shadow-lg border border-slate-200"
+            className={`relative w-full max-w-[380px] mx-auto bg-white rounded-2xl border border-slate-200 ${prominentPlayback ? "shadow-none" : "shadow-lg"}`}
             style={{ '--theme-color': themeColor } as React.CSSProperties}
         >
             <style>{`
@@ -265,6 +269,7 @@ export default function VoiceClipsPlayer({ tracks, themeColor = '#6366f1', share
                 {/* Track Selector Dropdown */}
                 <div className="relative" ref={dropdownRef}>
                     <button
+                        aria-expanded={dropdownOpen}
                         onClick={() => setDropdownOpen(!dropdownOpen)}
                         className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between hover:bg-slate-100 transition-colors"
                     >
@@ -295,8 +300,9 @@ export default function VoiceClipsPlayer({ tracks, themeColor = '#6366f1', share
 
                 {/* Playback Controls */}
                 {activeTrack && activeTrack.clips.length > 0 && (
-                    <div className="flex items-center justify-start gap-3">
+                    <div className={`flex flex-wrap items-center justify-start ${prominentPlayback ? "gap-2" : "gap-3"}`}>
                         <button
+                            aria-label="Previous clip"
                             onClick={() => {
                                 if (currentClipIndex !== null && currentClipIndex > 0) {
                                     playClip(currentClipIndex - 1);
@@ -311,6 +317,7 @@ export default function VoiceClipsPlayer({ tracks, themeColor = '#6366f1', share
                         </button>
 
                         <button
+                            aria-label={playLabel}
                             onClick={() => {
                                 if (currentClipIndex !== null) {
                                     playClip(currentClipIndex);
@@ -318,16 +325,20 @@ export default function VoiceClipsPlayer({ tracks, themeColor = '#6366f1', share
                                     playClip(0);
                                 }
                             }}
-                            className="w-10 h-10 rounded-full bg-[var(--theme-color)] text-white flex items-center justify-center hover:opacity-90 transition-all shadow-md"
+                            className={`flex items-center justify-center rounded-full text-white transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-slate-900 ${prominentPlayback
+                                ? "order-first min-h-11 gap-2 bg-slate-950 px-4 text-sm font-bold hover:bg-slate-700"
+                                : "w-10 h-10 bg-[var(--theme-color)] hover:opacity-90 shadow-md"}`}
                         >
                             {isPlaying ? (
                                 <Pause size={18} fill="currentColor" />
                             ) : (
                                 <Play size={18} fill="currentColor" className="ml-0.5" />
                             )}
+                            {prominentPlayback && <span>{playLabel}</span>}
                         </button>
 
                         <button
+                            aria-label="Next clip"
                             onClick={() => {
                                 if (currentClipIndex !== null && activeTrack && currentClipIndex < activeTrack.clips.length - 1) {
                                     playClip(currentClipIndex + 1);

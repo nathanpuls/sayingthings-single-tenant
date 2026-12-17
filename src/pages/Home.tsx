@@ -1,6 +1,6 @@
 import { useRef, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { Lock } from "lucide-react";
+import { Lock, Mail } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { getSingleTenantUser } from "../lib/users";
 import { applyFont } from "../lib/fonts";
@@ -388,19 +388,37 @@ export default function Home() {
           switch (section) {
             case 'demos':
               return (
-                <div key="demos" id="demos" className={basePadding}>
-                  <div className="container mx-auto px-4">
-                    {siteContent.showHeroTitle && siteContent.heroTitle && (
-                      <h2 className="text-3xl font-bold text-center mb-8">{siteContent.heroTitle}</h2>
-                    )}
-
-                    {/* Description / Subtitle */}
-                    {siteContent.showHeroSubtitle && siteContent.heroSubtitle && (
-                      <p className="text-lg text-slate-500 text-center mb-8 max-w-2xl mx-auto">
-                        {siteContent.heroSubtitle}
+                <section
+                  key="demos"
+                  id="demos"
+                  aria-label="Voiceover demos"
+                  className={`scroll-mt-24 px-5 sm:px-8 ${isFirst ? "pt-28 pb-8 lg:pt-36 lg:pb-12" : basePadding}`}
+                  style={{ fontFamily: '"Manrope", system-ui, sans-serif' }}
+                >
+                  <div className="mx-auto grid max-w-5xl items-center gap-8 rounded-[2rem] bg-white px-6 py-8 sm:px-10 sm:py-10 lg:grid-cols-[1.12fr_minmax(0,1fr)] lg:gap-12 lg:px-14 lg:py-12">
+                    <div className="min-w-0">
+                      <img
+                        src={siteContent.profileImage || "/images/profile.jpeg"}
+                        alt="Nathan Puls"
+                        width="64"
+                        height="64"
+                        className="mb-5 h-16 w-16 rounded-full object-cover object-center"
+                      />
+                      <h1 className="text-4xl font-extrabold leading-[1.05] tracking-tight text-slate-950 sm:text-5xl lg:text-6xl">
+                        {siteContent.showHeroTitle && siteContent.heroTitle.trim() ? siteContent.heroTitle : "Nathan Puls"}
+                      </h1>
+                      <p className="mt-3 max-w-sm text-lg font-semibold leading-relaxed text-slate-700 sm:text-xl">
+                        {siteContent.showHeroSubtitle && siteContent.heroSubtitle.trim() ? siteContent.heroSubtitle : "Commercial voiceover with an improv streak."}
                       </p>
-                    )}
-
+                      {siteContent.contactEmail && (
+                        <a
+                          href={`mailto:${siteContent.contactEmail}`}
+                          className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-slate-300 px-4 py-2 text-sm font-bold text-slate-900 hover:border-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-slate-900"
+                        >
+                          <Mail size={16} aria-hidden="true" /> Email Nathan
+                        </a>
+                      )}
+                    </div>
                     <VoiceClipsPlayer
                       tracks={demos.map(demo => ({
                         id: demo.id,
@@ -409,13 +427,14 @@ export default function Home() {
                         clips: normalizeClips(demo.segments)
                       }))}
                       themeColor={siteContent.themeColor}
+                      prominentPlayback
                       shareConfig={{
                         publicUrl: window.location.href,
                         embedUrl: `${window.location.origin} /embed/voiceclips / ${siteContent.username || siteContent.ownerId} `
                       }}
                     />
                   </div>
-                </div>
+                </section>
               );
             case 'projects':
               return (
