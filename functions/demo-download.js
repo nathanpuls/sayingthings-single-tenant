@@ -1,4 +1,4 @@
-const DEMO_BUCKET = 'https://sayingthings.s3.amazonaws.com/vo-audio/';
+const DEMO_HOSTS = ['https://sayingthings.s3.us-east-1.amazonaws.com/vo-audio/', 'https://s3.us-east-1.amazonaws.com/sayingthings/vo-audio/', 'https://sayingthings.s3.amazonaws.com/vo-audio/'];
 const DEMO_KEY = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}_[\w .-]{1,180}$/i;
 
 export async function onRequestGet({ request }) {
@@ -8,13 +8,24 @@ export async function onRequestGet({ request }) {
 
     const name = (params.get('name') || '').replace(/[^a-z0-9 -]/gi, '').trim().replace(/ +/g, '-').slice(0, 60) || 'Voice-Over';
     let source;
-    try {
-        source = await fetch(DEMO_BUCKET + encodeURIComponent(key), { redirect: 'error' });
-    } catch {
-        return new Response('Demo temporarily unavailable.', { status: 502 });
+    const upstream = [];
+    for (const host of DEMO_HOSTS) {
+        try {
+            const result = await fetch(host + encodeURIComponent(key), { redirect: 'manual' });
+            if (result.ok && result.body) {
+                source = result;
+                break;
+            }
+            upstream.push(result.status);
+        } catch {
+            upstream.push('network');
+        }
     }
-    if (!source.ok || !source.body) {
-        return new Response('Demo unavailable.', { status: source.status === 404 ? 404 : 502 });
+    if (!source) {
+        return new Response('Demo unavailable.', {
+            status: upstream.every(code => code === 404) ? 404 : 502,
+            headers: { 'X-Demo-Source-Status': upstream.join(',') }
+        });
     }
 
     const formats = {
