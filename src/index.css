@@ -12,7 +12,8 @@
 
 :root {
     --theme-primary: #6366f1;
-    --font-primary: 'Manrope', system-ui, sans-serif;
+    --portfolio-font: 'Manrope', system-ui, sans-serif;
+    --font-primary: var(--portfolio-font);
 }
 
 body {
@@ -21,6 +22,11 @@ body {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     background-color: #f8fafc;
+}
+
+.portfolio-typography {
+    --font-primary: var(--portfolio-font);
+    font-family: var(--portfolio-font);
 }
 
 * {

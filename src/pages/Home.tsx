@@ -3,7 +3,6 @@ import { useParams } from "react-router-dom";
 import { Lock } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { getSingleTenantUser } from "../lib/users";
-import { applyFont } from "../lib/fonts";
 import { getPlayableUrl, normalizeClips } from "../lib/audio";
 import { Database } from "../lib/database.types";
 
@@ -41,7 +40,6 @@ interface SiteContent {
   themeColor: string;
   sectionOrder: string[];
   hiddenSections: string[];
-  font: string;
   web3FormsKey: string;
   showContactForm: boolean;
   favicon: string;
@@ -151,7 +149,6 @@ export default function Home() {
     themeColor: "#6366f1",
     sectionOrder: ["demos", "projects", "studio", "clients", "reviews", "about", "contact"],
     hiddenSections: [],
-    font: "Outfit",
     web3FormsKey: "",
     showContactForm: true,
     favicon: "",
@@ -217,7 +214,6 @@ export default function Home() {
           themeColor: settings.theme_color || "#6366f1",
           sectionOrder: (settings.section_order as any) || ["demos", "projects", "studio", "clients", "reviews", "about", "contact"],
           hiddenSections: (settings.hidden_sections as any) || [],
-          font: settings.font || "Outfit",
           web3FormsKey: settings.web3_forms_key || "",
           showContactForm: settings.show_contact_form !== false,
           favicon: settings.favicon || "",
@@ -227,7 +223,6 @@ export default function Home() {
           showHeroTitle: settings.show_hero_title !== false,
           showHeroSubtitle: settings.show_hero_subtitle !== false
         });
-        if (settings.font) applyFont(settings.font);
       }
 
       // Hide loader as soon as settings are in (so user sees the site structure)
@@ -358,7 +353,7 @@ export default function Home() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="portfolio-typography min-h-screen bg-slate-50 text-slate-900">
       <audio
         ref={audioRef}
         src={currentAudioTrack ? getPlayableUrl(currentAudioTrack.url) : undefined}
