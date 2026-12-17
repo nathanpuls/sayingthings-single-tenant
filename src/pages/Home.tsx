@@ -1,6 +1,6 @@
 import { useRef, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { Lock, Mail } from "lucide-react";
+import { Lock } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { getSingleTenantUser } from "../lib/users";
 import { applyFont } from "../lib/fonts";
@@ -358,7 +358,7 @@ export default function Home() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 font-sans text-slate-900">
+    <div className="min-h-screen bg-slate-50 text-slate-900" style={{ fontFamily: '"Saying Manrope", system-ui, sans-serif' }}>
       <audio
         ref={audioRef}
         src={currentAudioTrack ? getPlayableUrl(currentAudioTrack.url) : undefined}
@@ -366,6 +366,13 @@ export default function Home() {
         onEnded={handleAudioEnded}
       />
       <style>{`
+        @font-face {
+          font-family: "Saying Manrope";
+          src: url("/fonts/manrope-latin.woff") format("woff");
+          font-weight: 400 800;
+          font-style: normal;
+          font-display: swap;
+        }
         :root {
           --theme-primary: ${siteContent.themeColor || '#6366f1'};
         }
@@ -373,7 +380,7 @@ export default function Home() {
 
       <HomeNav
         isScrolled={isScrolled}
-        siteName={siteContent.siteName}
+        siteName="Nathan Puls"
         navLinks={navLinks}
         mobileMenuOpen={mobileMenuOpen}
         setMobileMenuOpen={setMobileMenuOpen}
@@ -391,30 +398,21 @@ export default function Home() {
                 <section
                   key="demos"
                   id="demos"
-                  aria-label="Voiceover demos"
+                  aria-label="Voice over demos"
                   className={`scroll-mt-24 px-5 sm:px-8 ${isFirst ? "pt-28 pb-8 lg:pt-36 lg:pb-12" : basePadding}`}
-                  style={{ fontFamily: '"Manrope", system-ui, sans-serif' }}
                 >
                   <div className="mx-auto grid max-w-5xl items-center gap-8 rounded-[2rem] bg-white px-6 py-8 sm:px-10 sm:py-10 lg:grid-cols-[1.12fr_minmax(0,1fr)] lg:gap-12 lg:px-14 lg:py-12">
-                    <div className="min-w-0">
+                    <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-4 sm:gap-5">
                       <img
                         src={siteContent.profileImage || "/images/profile.jpeg"}
-                        alt="Nathan Puls"
-                        width="64"
-                        height="64"
-                        className="mb-5 h-16 w-16 rounded-full object-cover object-center"
+                        alt="Portrait of Nathan Puls"
+                        width="124"
+                        height="124"
+                        className="aspect-square w-[clamp(4.375rem,11vw,7.75rem)] rounded-[18px] object-cover object-center"
                       />
-                      <h1 className="max-w-md text-3xl font-extrabold leading-[1.12] tracking-tight text-slate-950 sm:text-4xl lg:text-5xl">
-                        {siteContent.showHeroSubtitle && siteContent.heroSubtitle.trim() ? siteContent.heroSubtitle : "Commercial voiceover with an improv streak."}
+                      <h1 className="max-w-md text-[clamp(1.65rem,3.3vw,2.75rem)] font-extrabold leading-[1.12] tracking-tight text-slate-950">
+                        <span className="whitespace-nowrap text-[#008ACB]">Voice over</span> with an improv streak.
                       </h1>
-                      {siteContent.contactEmail && (
-                        <a
-                          href={`mailto:${siteContent.contactEmail}`}
-                          className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-slate-300 px-4 py-2 text-sm font-bold text-slate-900 hover:border-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-slate-900"
-                        >
-                          <Mail size={16} aria-hidden="true" /> Email Nathan
-                        </a>
-                      )}
                     </div>
                     <VoiceClipsPlayer
                       tracks={demos.map(demo => ({

@@ -259,7 +259,7 @@ export default function VoiceClipsPlayer({ tracks, themeColor = '#6366f1', share
             aria-label={playLabel}
             onClick={() => playClip(currentClipIndex ?? 0)}
             className={`flex shrink-0 items-center justify-center rounded-full text-white transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-slate-900 ${prominentPlayback
-                ? "h-11 w-11 bg-slate-950 hover:bg-slate-700"
+                ? "h-11 w-11 bg-[#008ACB] hover:bg-[#0078B1]"
                 : "w-10 h-10 bg-[var(--theme-color)] hover:opacity-90 shadow-md"}`}
         >
             {isPlaying ? (
