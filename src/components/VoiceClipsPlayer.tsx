@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { Play, Pause, ChevronDown } from 'lucide-react';
+import { Play, Pause, ChevronDown, Download } from 'lucide-react';
 import ClipsList from './voice-clips/ClipsList';
 import ShareModal from './voice-clips/ShareModal';
 
@@ -33,6 +33,8 @@ export default function VoiceClipsPlayer({ tracks, themeColor = '#6366f1', share
     const [currentTime, setCurrentTime] = useState(0);
     const [dropdownOpen, setDropdownOpen] = useState(false);
     const [showShareModal, setShowShareModal] = useState(false);
+    const [downloading, setDownloading] = useState(false);
+    const [downloadError, setDownloadError] = useState("");
 
     // Derived state for immediate rendering to prevent flash
     const rawActiveTrack = selectedTrack;
@@ -253,6 +255,40 @@ export default function VoiceClipsPlayer({ tracks, themeColor = '#6366f1', share
         activeTrack.clips[0].name.trim().toLowerCase() !== activeTrack.name.trim().toLowerCase());
     const playLabel = `${isPlaying ? "Pause" : "Play"}${activeTrack ? ` ${activeTrack.name.toLowerCase()} demo` : " demo"}`;
 
+    const downloadDemo = async (track: Track) => {
+        if (downloading) return;
+        setDownloading(true);
+        setDownloadError("");
+
+        try {
+            const response = await fetch(track.url);
+            if (!response.ok) throw new Error("Download failed");
+            const file = await response.blob();
+            if (!file.size || file.type.startsWith("text/")) throw new Error("Audio unavailable");
+            const extension = ({
+                "audio/wav": "wav",
+                "audio/x-wav": "wav",
+                "audio/mp4": "m4a",
+                "audio/aac": "aac",
+                "audio/ogg": "ogg",
+                "audio/flac": "flac"
+            } as Record<string, string>)[file.type] || "mp3";
+            const name = track.name.replace(/[^a-z0-9 -]/gi, "").trim().replace(/ +/g, "-") || "Voice-Over";
+            const url = URL.createObjectURL(file);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `Nathan-Puls-${name}-Demo.${extension}`;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+        } catch {
+            setDownloadError("Couldn’t download this demo. Try again.");
+        } finally {
+            setDownloading(false);
+        }
+    };
+
     const playButton = (
         <button
             type="button"
@@ -303,16 +339,31 @@ export default function VoiceClipsPlayer({ tracks, themeColor = '#6366f1', share
                     {prominentPlayback && activeTrack && playButton}
                     {/* Track Selector Dropdown */}
                     <div className="relative min-w-0 flex-1" ref={dropdownRef}>
-                        <button
-                            aria-expanded={dropdownOpen}
-                            onClick={() => setDropdownOpen(!dropdownOpen)}
-                            className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between hover:bg-slate-100 transition-colors"
-                        >
-                            <span className="font-semibold text-slate-900">
-                                {activeTrack?.name || 'Select a track'}
-                            </span>
-                            <ChevronDown size={20} className={`text-slate-400 transition-transform ${dropdownOpen ? 'rotate-180' : ''}`} />
-                        </button>
+                        <div className="flex rounded-xl border border-slate-200 bg-slate-50">
+                            <button
+                                type="button"
+                                aria-expanded={dropdownOpen}
+                                onClick={() => setDropdownOpen(!dropdownOpen)}
+                                className="flex min-w-0 flex-1 items-center justify-between gap-2 rounded-l-xl px-4 py-3 transition-colors hover:bg-slate-100 focus-visible:z-10"
+                            >
+                                <span className="truncate font-semibold text-slate-900">
+                                    {activeTrack?.name || 'Select a track'}
+                                </span>
+                                <ChevronDown size={20} aria-hidden="true" className={`shrink-0 text-slate-400 transition-transform ${dropdownOpen ? 'rotate-180' : ''}`} />
+                            </button>
+                            {prominentPlayback && activeTrack?.url && (
+                                <button
+                                    type="button"
+                                    aria-label={`Download ${activeTrack.name} demo`}
+                                    title={`Download ${activeTrack.name} demo`}
+                                    disabled={downloading}
+                                    onClick={() => void downloadDemo(activeTrack)}
+                                    className="grid min-h-11 w-11 shrink-0 place-items-center rounded-r-xl border-l border-slate-200 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:z-10 disabled:opacity-50"
+                                >
+                                    <Download size={17} aria-hidden="true" />
+                                </button>
+                            )}
+                        </div>
 
                         {dropdownOpen && (
                             <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-slate-200 rounded-xl shadow-lg z-50 max-h-64 overflow-y-auto">
@@ -333,6 +384,8 @@ export default function VoiceClipsPlayer({ tracks, themeColor = '#6366f1', share
                         )}
                     </div>
                 </div>
+
+                {downloadError && <p role="status" className="text-sm text-slate-600">{downloadError}</p>}
 
                 {/* Playback Controls */}
                 {!prominentPlayback && activeTrack && activeTrack.clips.length > 0 && (

@@ -36,7 +36,7 @@ export default function HomeNav({ isScrolled, siteName, navLinks, mobileMenuOpen
             <div className="w-full px-4 md:px-6 flex justify-between items-center relative">
                 <div className="flex items-center gap-6">
                     <a href={window.location.pathname} className="relative z-10 flex items-center gap-2 text-2xl">
-                        <img src={brandIcon} alt="" width="20" height="20" className="size-5 shrink-0" style={{ width: "1.143cap", height: "1.143cap" }} />
+                        <img src={brandIcon} alt="" width="22" height="22" className="size-[22px] shrink-0" style={{ width: "1.27cap", height: "1.27cap" }} />
                         <span className="font-semibold text-slate-900">
                             {siteName}
                         </span>
