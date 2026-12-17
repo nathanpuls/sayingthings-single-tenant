@@ -358,7 +358,7 @@ export default function Home() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900" style={{ fontFamily: '"Saying Manrope", system-ui, sans-serif' }}>
+    <div className="min-h-screen bg-slate-50 text-slate-900">
       <audio
         ref={audioRef}
         src={currentAudioTrack ? getPlayableUrl(currentAudioTrack.url) : undefined}
@@ -366,13 +366,6 @@ export default function Home() {
         onEnded={handleAudioEnded}
       />
       <style>{`
-        @font-face {
-          font-family: "Saying Manrope";
-          src: url("/fonts/manrope-latin.woff") format("woff");
-          font-weight: 400 800;
-          font-style: normal;
-          font-display: swap;
-        }
         :root {
           --theme-primary: ${siteContent.themeColor || '#6366f1'};
         }
