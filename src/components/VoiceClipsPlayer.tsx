@@ -403,7 +403,7 @@ export default function VoiceClipsPlayer({ tracks, themeColor = '#6366f1', share
                         </div>
 
                         {dropdownOpen && (
-                            <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-slate-200 rounded-xl shadow-lg z-50 max-h-64 overflow-y-auto">
+                            <div className={`absolute top-full left-0 right-0 mt-2 bg-white border border-slate-200 rounded-xl shadow-lg z-50 overflow-y-auto ${prominentPlayback ? "max-h-[178px]" : "max-h-64"}`}>
                                 {tracks.map((track) => (
                                     <button
                                         key={track.id}
@@ -411,7 +411,7 @@ export default function VoiceClipsPlayer({ tracks, themeColor = '#6366f1', share
                                             setSelectedTrack(track);
                                             setDropdownOpen(false);
                                         }}
-                                        className={`w-full px-4 py-3 text-left hover:bg-slate-50 transition-colors ${activeTrack?.id === track.id ? 'bg-[var(--theme-color)]/10 text-[var(--theme-color)] font-semibold' : 'text-slate-700'
+                                        className={`block w-full truncate px-4 text-left hover:bg-slate-50 transition-colors ${prominentPlayback ? "h-11" : "py-3"} ${activeTrack?.id === track.id ? 'bg-[var(--theme-color)]/10 text-[var(--theme-color)] font-semibold' : 'text-slate-700'
                                             }`}
                                     >
                                         {track.name}
@@ -462,8 +462,9 @@ export default function VoiceClipsPlayer({ tracks, themeColor = '#6366f1', share
                 )}
 
 
+                {/* Four 44px rows plus three 4px gaps. Keep this footprint for unsegmented demos too. */}
                 {activeTrack && (
-                    <div className={prominentPlayback ? "h-[280px]" : undefined}>
+                    <div className={prominentPlayback ? "h-[188px]" : undefined}>
                         {useFullTrackControls ? (
                             <div className="rounded-lg border border-slate-200 p-3">
                                 <input
@@ -492,6 +493,7 @@ export default function VoiceClipsPlayer({ tracks, themeColor = '#6366f1', share
                         ) : (
                             <ClipsList
                                 key={activeTrack.id}
+                                fitPlayer={prominentPlayback}
                                 selectedTrack={activeTrack}
                                 currentClipIndex={currentClipIndex}
                                 isPlaying={isPlaying}

@@ -9,6 +9,7 @@ interface Clip {
 interface ClipsListProps {
     selectedTrack: any;
     currentClipIndex: number | null;
+    fitPlayer?: boolean;
     isPlaying: boolean;
     themeColor: string;
     audioRef: React.RefObject<HTMLAudioElement>;
@@ -17,7 +18,7 @@ interface ClipsListProps {
     setCurrentClipIndex: (index: number | null) => void;
 }
 
-export default function ClipsList({ selectedTrack, currentClipIndex, isPlaying, themeColor, audioRef, currentTime, setIsPlaying, setCurrentClipIndex }: ClipsListProps) {
+export default function ClipsList({ selectedTrack, currentClipIndex, isPlaying, themeColor, audioRef, currentTime, setIsPlaying, setCurrentClipIndex, fitPlayer = false }: ClipsListProps) {
     const getClipProgress = (clip: Clip) => {
         if (currentClipIndex === null || !selectedTrack) return 0;
 
@@ -33,7 +34,7 @@ export default function ClipsList({ selectedTrack, currentClipIndex, isPlaying, 
     };
 
     return (
-        <div className="space-y-1 h-[280px] overflow-y-auto scrollbar-thin scrollbar-thumb-slate-300 scrollbar-track-transparent hover:scrollbar-thumb-slate-400">
+        <div className={`overflow-y-auto scrollbar-thin scrollbar-thumb-slate-300 scrollbar-track-transparent hover:scrollbar-thumb-slate-400 ${fitPlayer ? "flex h-full flex-col gap-1" : "h-[280px] space-y-1"}`}>
             <style>{`
                 .scrollbar-thin::-webkit-scrollbar {
                     width: 6px;
@@ -92,7 +93,7 @@ export default function ClipsList({ selectedTrack, currentClipIndex, isPlaying, 
                                 }
                             }
                         }}
-                        className="voiceclips-clip-button w-full relative overflow-hidden rounded-lg border border-slate-200 hover:border-slate-300 transition-all group cursor-pointer focus:outline-none focus-visible:outline-none active:outline-none"
+                        className={`voiceclips-clip-button block w-full relative overflow-hidden rounded-lg border border-slate-200 hover:border-slate-300 transition-all group cursor-pointer focus:outline-none focus-visible:outline-none active:outline-none ${fitPlayer ? "h-11 shrink-0" : ""}`}
                         style={{ WebkitTapHighlightColor: 'transparent' }}
                     >
                         {/* Full-height progress background */}
@@ -109,7 +110,7 @@ export default function ClipsList({ selectedTrack, currentClipIndex, isPlaying, 
                         </div>
 
                         {/* Content */}
-                        <div className="relative flex items-center gap-3 px-3 py-2.5">
+                        <div className={`relative flex items-center gap-3 px-3 ${fitPlayer ? "h-full" : "py-2.5"}`}>
                             {/* Discreet play button */}
                             <div
                                 className={`w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 transition-all cursor-pointer ${isCurrentClip && isPlaying
