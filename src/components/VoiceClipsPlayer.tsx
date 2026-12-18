@@ -31,6 +31,7 @@ export default function VoiceClipsPlayer({ tracks, themeColor = '#6366f1', share
     const [currentClipIndex, setCurrentClipIndex] = useState<number | null>(null);
     const [isPlaying, setIsPlaying] = useState(false);
     const [currentTime, setCurrentTime] = useState(0);
+    const [loadedDuration, setLoadedDuration] = useState<{ trackId: string; seconds: number } | null>(null);
     const [dropdownOpen, setDropdownOpen] = useState(false);
     const [showShareModal, setShowShareModal] = useState(false);
     const [downloading, setDownloading] = useState(false);
@@ -46,6 +47,15 @@ export default function VoiceClipsPlayer({ tracks, themeColor = '#6366f1', share
             ? rawActiveTrack.clips
             : [{ name: rawActiveTrack.name, start: 0, end: 999999 }]
     } : null;
+
+    const hasNamedClips = !!rawActiveTrack && rawActiveTrack.clips.some(clip =>
+        rawActiveTrack.clips.length > 1 ||
+        clip.name.trim().toLowerCase() !== rawActiveTrack.name.trim().toLowerCase()
+    );
+    const useFullTrackControls = prominentPlayback && !hasNamedClips;
+    const duration = loadedDuration && loadedDuration.trackId === activeTrack?.id ? loadedDuration.seconds : 0;
+    const formatTime = (seconds: number) =>
+        `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 
     const audioRef = useRef<HTMLAudioElement>(null);
     const dropdownRef = useRef<HTMLDivElement>(null);
@@ -98,6 +108,7 @@ export default function VoiceClipsPlayer({ tracks, themeColor = '#6366f1', share
                 console.log('Audio loaded, starting clip:', firstClip.name, 'at', firstClip.start);
                 setCurrentClipIndex(0);
                 audio.currentTime = firstClip.start;
+                setCurrentTime(firstClip.start);
 
                 // Only autoplay if it's NOT the first load of the component
                 // OR if the user deliberately selected this track (we can assume selectedTrack implies intent if we set hasLoadedRef)
@@ -163,7 +174,9 @@ export default function VoiceClipsPlayer({ tracks, themeColor = '#6366f1', share
 
         // Play the clip
         setCurrentClipIndex(index);
-        audio.currentTime = clip.start;
+        if (!useFullTrackControls || audio.ended || audio.currentTime >= audio.duration - 0.2) {
+            audio.currentTime = clip.start;
+        }
         audio.volume = 1; // Ensure volume is up
 
         console.log('Attempting to play clip:', clip.name, 'Time:', audio.currentTime, 'Volume:', audio.volume, 'Paused:', audio.paused);
@@ -250,9 +263,6 @@ export default function VoiceClipsPlayer({ tracks, themeColor = '#6366f1', share
         );
     }
 
-    const showClips = activeTrack && activeTrack.clips.length > 0 && (!prominentPlayback ||
-        activeTrack.clips.length > 1 ||
-        activeTrack.clips[0].name.trim().toLowerCase() !== activeTrack.name.trim().toLowerCase());
     const playLabel = `${isPlaying ? "Pause" : "Play"}${activeTrack ? ` ${activeTrack.name.toLowerCase()} demo` : " demo"}`;
 
     const getHostedDownload = (track: Track) => {
@@ -336,6 +346,13 @@ export default function VoiceClipsPlayer({ tracks, themeColor = '#6366f1', share
             `}</style>
             <audio
                 ref={audioRef}
+                onDurationChange={(event) => {
+                    const audio = event.currentTarget;
+                    const trackId = audio.dataset.trackId;
+                    if (trackId) {
+                        setLoadedDuration(Number.isFinite(audio.duration) ? { trackId, seconds: audio.duration } : null);
+                    }
+                }}
                 onPlay={prominentPlayback ? () => {
                     if (!('mediaSession' in navigator) || typeof MediaMetadata === 'undefined') return;
                     navigator.mediaSession.metadata = new MediaMetadata({
@@ -445,18 +462,47 @@ export default function VoiceClipsPlayer({ tracks, themeColor = '#6366f1', share
                 )}
 
 
-                {/* Clips List */}
-                {showClips && (
-                    <ClipsList
-                        selectedTrack={activeTrack}
-                        currentClipIndex={currentClipIndex}
-                        isPlaying={isPlaying}
-                        themeColor={themeColor}
-                        audioRef={audioRef as React.RefObject<HTMLAudioElement>}
-                        currentTime={currentTime}
-                        setIsPlaying={setIsPlaying}
-                        setCurrentClipIndex={setCurrentClipIndex}
-                    />
+                {activeTrack && (
+                    <div className={prominentPlayback ? "h-[280px]" : undefined}>
+                        {useFullTrackControls ? (
+                            <div className="rounded-lg border border-slate-200 p-3">
+                                <input
+                                    type="range"
+                                    min={0}
+                                    max={duration || 1}
+                                    step={0.1}
+                                    value={Math.min(currentTime, duration)}
+                                    disabled={!duration}
+                                    aria-label="Seek in demo"
+                                    aria-valuetext={`${formatTime(Math.min(currentTime, duration))} of ${formatTime(duration)}`}
+                                    className="block w-full accent-[#008ACB]"
+                                    onChange={(event) => {
+                                        const audio = audioRef.current;
+                                        if (!audio || !duration) return;
+                                        const position = Number(event.currentTarget.value);
+                                        audio.currentTime = position;
+                                        setCurrentTime(position);
+                                    }}
+                                />
+                                <div className="mt-2 flex justify-between text-xs tabular-nums text-slate-500" aria-hidden="true">
+                                    <span>{formatTime(Math.min(currentTime, duration))}</span>
+                                    <span>{formatTime(duration)}</span>
+                                </div>
+                            </div>
+                        ) : (
+                            <ClipsList
+                                key={activeTrack.id}
+                                selectedTrack={activeTrack}
+                                currentClipIndex={currentClipIndex}
+                                isPlaying={isPlaying}
+                                themeColor={themeColor}
+                                audioRef={audioRef as React.RefObject<HTMLAudioElement>}
+                                currentTime={currentTime}
+                                setIsPlaying={setIsPlaying}
+                                setCurrentClipIndex={setCurrentClipIndex}
+                            />
+                        )}
+                    </div>
                 )}
             </div>
 
